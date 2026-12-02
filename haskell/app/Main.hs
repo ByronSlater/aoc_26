@@ -1,30 +1,32 @@
 {-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE ImportQualifiedPost #-}
 
 module Main (main) where
 
 import Control.Monad (when)
-import qualified Day01
-import qualified Day02
-import qualified Day03
-import qualified Day04
-import qualified Day05
-import qualified Day06
-import qualified Day07
-import qualified Day08
-import qualified Day09
-import qualified Day10
-import qualified Day11
-import qualified Day12
-import qualified Day13
-import qualified Day14
+import Day01 qualified
+import Day02 qualified
+import Day03 qualified
+import Day04 qualified
+import Day05 qualified
+import Day06 qualified
+import Day07 qualified
+import Day08 qualified
+import Day09 qualified
+import Day10 qualified
+import Day11 qualified
+import Day12 qualified
 import System.Environment (getArgs)
 import System.Exit (die)
 import Text.Read (readMaybe)
 
-data Day = forall parsed. Day
-  (String -> parsed)
-  (parsed -> String)
-  (parsed -> String)
+data Day
+  = forall parsed result1 result2.
+      (Show result1, Show result2) =>
+      Day
+      (String -> parsed)
+      (parsed -> result1)
+      (parsed -> result2)
 
 main :: IO ()
 main = do
@@ -37,7 +39,7 @@ run :: String -> String -> String -> IO ()
 run dayArg partArg mode = do
   day <-
     maybe
-      (die "DAY must be a number from 1 to 14")
+      (die "DAY must be a number from 1 to 12")
       pure
       (readMaybe dayArg :: Maybe Int)
   part <-
@@ -46,7 +48,7 @@ run dayArg partArg mode = do
       pure
       (readMaybe partArg :: Maybe Int)
 
-  when (day < 1 || day > 14) $ die "Day must be between 1 and 14"
+  when (day < 1 || day > 12) $ die "Day must be between 1 and 12"
   when (part /= 1 && part /= 2) $ die "Part must be 1 or 2"
   when (mode /= "test" && mode /= "solve") $ die "Mode must be test or solve"
 
@@ -64,8 +66,9 @@ run dayArg partArg mode = do
 runSolver :: Int -> Day -> String -> String
 runSolver part (Day parse part1 part2) input =
   let parsedInput = parse input
-      solver = if part == 1 then part1 else part2
-   in solver parsedInput
+   in if part == 1
+        then show (part1 parsedInput)
+        else show (part2 parsedInput)
 
 daySolvers :: Int -> Maybe Day
 daySolvers day =
@@ -82,6 +85,4 @@ daySolvers day =
     10 -> Just (Day Day10.parse Day10.part1 Day10.part2)
     11 -> Just (Day Day11.parse Day11.part1 Day11.part2)
     12 -> Just (Day Day12.parse Day12.part1 Day12.part2)
-    13 -> Just (Day Day13.parse Day13.part1 Day13.part2)
-    14 -> Just (Day Day14.parse Day14.part1 Day14.part2)
     _ -> Nothing
