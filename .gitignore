@@ -226,6 +226,7 @@ __marimo__/
 
 dist
 dist-*
+dist-newstyle/
 cabal-dev
 *.o
 *.hi
