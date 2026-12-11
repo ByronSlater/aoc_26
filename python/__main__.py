@@ -1,5 +1,6 @@
 import argparse
 from importlib import import_module
+from time import perf_counter
 
 from solution import Solution
 
@@ -61,7 +62,10 @@ def main() -> None:
         parser.error(
             f"{module_name} must define a Day{day} subclass of Solution")
 
+    start = perf_counter()
     solution_class.run(problem, mode == "test")
+    elapsed_ms = (perf_counter() - start) * 1000
+    print(f"ran in {elapsed_ms:.2f} ms")
 
 
 if __name__ == "__main__":

@@ -38,43 +38,33 @@ class Day3(Solution):
         points = {(x, y) for x in range(w)
                   for y in range(h) if grid[y][x] == '#'}
 
-        pairs = list(combinations(points, 2))
+        pairs = combinations(points, 2)
 
-        # deduplicate squares found
-        found = set()
+        squares = 0
 
         for p1, p2 in pairs:
+            # deduplicate by normalising our points and...
+            if p1 < p2:
+                p1, p2 = p2, p1
+
             x1, y1 = p1
             x2, y2 = p2
 
+            vx, vy = x2 - x1, y2 - y1
+
+            # ...only looking at sides in one quadrant
+            if not (abs(vx) > abs(vy) or (abs(vx) == abs(vy) and vy >= 0)):
+                continue
+
             # so we want the perpendicular slope
-            dx = y2 - y1
-            dy = x1 - x2
+            dx = vy
+            dy = -vx
 
             # check positive
             x3, y3 = x1 + dx, y1 + dy
             x4, y4 = x2 + dx, y2 + dy
 
-            p3 = x3, y3
-            p4 = x4, y4
-
-            # frozenset so hashable so we can check if a square is already
-            # found in O(1)
-            k = frozenset((p1, p2, p3, p4))
-
             if (x3, y3) in points and (x4, y4) in points:
-                found.add(k)
+                squares += 1
 
-            # check negative
-            x3, y3 = x1 - dx, y1 - dy
-            x4, y4 = x2 - dx, y2 - dy
-
-            p3 = x3, y3
-            p4 = x4, y4
-
-            k = frozenset((p1, p2, p3, p4))
-
-            if (x3, y3) in points and (x4, y4) in points:
-                found.add(k)
-
-        return len(found)
+        return squares
